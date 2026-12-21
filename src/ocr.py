@@ -3,6 +3,7 @@ import cv2
 import numpy as np
 import pytesseract
 import re
+import csv
 from PIL import Image
 from matplotlib import pyplot as plt
 
@@ -212,3 +213,25 @@ for fila in tabla[1:]:  # la fila 0 es la cabecera
 
 for r in registros:
     print(r)
+
+# ---------- PASO 5: guardar el resultado ----------
+OUTPUT = BASE / "output"
+OUTPUT.mkdir(exist_ok=True)
+
+# CSV con los datos limpios y estructurados (utf-8-sig para que Excel lo abra bien)
+ruta_csv = OUTPUT / "csm_burn_schedule.csv"
+with open(ruta_csv, "w", newline="", encoding="utf-8-sig") as f:
+    escritor = csv.DictWriter(f, fieldnames=registros[0].keys())
+    escritor.writeheader()
+    escritor.writerows(registros)
+
+# TXT con el texto en bruto de cada celda, para comparar antes/después de la limpieza
+ruta_txt = OUTPUT / "ocr_bruto.txt"
+with open(ruta_txt, "w", encoding="utf-8") as f:
+    for i, fila in enumerate(tabla):
+        f.write(f"--- Fila {i} ---\n")
+        for celda in fila:
+            f.write(celda + "\n")
+
+print(f"Guardado {ruta_csv} ({len(registros)} filas)")
+print(f"Guardado {ruta_txt}")
