@@ -4,11 +4,16 @@ import numpy as np
 import pytesseract
 import re
 import csv
+import os
+import shutil
 from PIL import Image
 from matplotlib import pyplot as plt
 
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"  # type: ignore
-
+pytesseract.pytesseract.tesseract_cmd = (  # type: ignore
+    os.environ.get("TESSERACT_CMD")
+    or shutil.which("tesseract")
+    or r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+)
 # Rutas relativas al proyecto, así funciona en cualquier ordenador
 BASE = Path(__file__).resolve().parent.parent
 RAW = BASE / "data" / "raw" / "pagina.jpg"
